@@ -40,8 +40,12 @@ app.use('/api', apiRouter);
 app.use('/mtv/api', apiRouter);
 
 // Pastikan /mtv (tanpa trailing slash) diarahkan ke /mtv/ agar relative assets './' tepat
-app.get('/mtv', (req, res) => {
-  res.redirect(301, '/mtv/');
+app.use('/mtv', (req, res, next) => {
+  const [pathname, search] = req.originalUrl.split('?');
+  if (pathname === '/mtv') {
+    return res.redirect(301, `/mtv/${search ? `?${search}` : ''}`);
+  }
+  next();
 });
 
 // Static frontend build (saat hasil build ada di folder public/)

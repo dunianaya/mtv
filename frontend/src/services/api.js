@@ -47,10 +47,18 @@ export const pingStream = async (url) => {
   }
 };
 
+export const resolveApiUrl = (targetUrl) => {
+  if (!targetUrl) return '';
+  if (apiBaseURL === '/mtv/api' && targetUrl.startsWith('/api/')) {
+    return `/mtv${targetUrl}`;
+  }
+  return targetUrl;
+};
+
 export const getProxiedStreamUrl = (targetUrl) => {
   if (!targetUrl) return '';
-  if (targetUrl.startsWith('/api/stream/proxy') || targetUrl.startsWith('/mtv/api/stream/proxy')) {
-    return targetUrl;
+  if (targetUrl.startsWith('/api/stream/') || targetUrl.startsWith('/mtv/api/stream/')) {
+    return resolveApiUrl(targetUrl);
   }
   return `${apiBaseURL}/stream/proxy?url=${encodeURIComponent(targetUrl)}`;
 };

@@ -79,6 +79,7 @@ exports.proxyStream = async (req, res) => {
       // Manifest M3U8: Lakukan URL rewrite untuk chunk .ts / sub-m3u8
       // Gunakan upstreamRes.url (URL final setelah redirect) untuk resolusi path relatif
       const baseUrl = upstreamRes.url || targetUrl;
+      const apiPrefix = req.originalUrl && req.originalUrl.startsWith('/mtv') ? '/mtv' : '';
       const text = await upstreamRes.text();
       const lines = text.split('\n');
       const rewrittenLines = [];
@@ -96,7 +97,7 @@ exports.proxyStream = async (req, res) => {
             const modifiedTag = trimmed.replace(/URI="([^"]+)"/, (match, uri) => {
               try {
                 const absUri = new URL(uri, baseUrl).toString();
-                const proxyUri = `/api/stream/proxy?url=${encodeURIComponent(absUri)}`;
+                const proxyUri = `${apiPrefix}/api/stream/proxy?url=${encodeURIComponent(absUri)}`;
                 return `URI="${proxyUri}"`;
               } catch (e) {
                 return match;
@@ -110,7 +111,7 @@ exports.proxyStream = async (req, res) => {
           // Line ini adalah URI stream / segment (.ts atau child .m3u8)
           try {
             const absUri = new URL(trimmed, baseUrl).toString();
-            const proxyUri = `/api/stream/proxy?url=${encodeURIComponent(absUri)}`;
+            const proxyUri = `${apiPrefix}/api/stream/proxy?url=${encodeURIComponent(absUri)}`;
             rewrittenLines.push(proxyUri);
           } catch (e) {
             rewrittenLines.push(line);

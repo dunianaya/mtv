@@ -3,6 +3,7 @@ import {
   Play, Pause, Volume2, VolumeX, Maximize, Minimize,
   RefreshCw, Radio, AlertCircle, Settings, Server, Expand, ExternalLink
 } from 'lucide-react';
+import { resolveApiUrl } from '../services/api';
 
 export default function VideoPlayer({
   channel,
@@ -33,7 +34,7 @@ export default function VideoPlayer({
   const countdownIntervalRef = useRef(null);
 
   const currentSource = channel?.sources?.[activeSourceIndex] || channel?.sources?.[0];
-  const streamUrl = currentSource?.url;
+  const streamUrl = resolveApiUrl(currentSource?.url);
   const isEmbed = Boolean(
     currentSource?.isEmbed ||
     (streamUrl && (
